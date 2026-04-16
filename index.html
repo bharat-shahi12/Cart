@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickCart - Internal Dashboard</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom Styles -->
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Mobile Header -->
+  <header class="d-md-none bg-dark text-white p-3 d-flex justify-content-between align-items-center border-bottom border-secondary sticky-top">
+    <div class="fs-5 fw-bold m-0 p-0 text-white d-flex align-items-center gap-2">
+      <i class="bi bi-cart-fill text-primary"></i> QuickCart
+    </div>
+    <button class="btn btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+  </header>
+
+  <div class="container-fluid app-container p-0 overflow-hidden">
+    <div class="row g-0 h-100">
+      
+      <!-- Sidebar -->
+      <aside class="col-md-3 col-xl-2 sidebar offcanvas-md offcanvas-start bg-dark border-end border-secondary" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header d-md-none border-bottom border-secondary">
+          <h5 class="offcanvas-title text-white d-flex align-items-center gap-2">
+            <i class="bi bi-cart-fill text-primary"></i> QuickCart
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
+        </div>
+        <div class="brand d-none d-md-flex">
+          <i class="bi bi-cart-fill text-primary"></i>
+          QuickCart
+        </div>
+      <nav class="nav-menu">
+        <a href="#" class="nav-item" data-section="section-overview">
+          <i class="bi bi-grid-1x2"></i> Overview
+        </a>
+        <a href="#" class="nav-item active" data-section="section-products">
+          <i class="bi bi-box-seam"></i> Products
+        </a>
+        <a href="#" class="nav-item" data-section="section-customers">
+          <i class="bi bi-people"></i> Customers
+        </a>
+        <a href="#" class="nav-item" data-section="section-orders">
+          <i class="bi bi-receipt"></i> Orders
+        </a>
+        <a href="#" class="nav-item" data-section="section-analytics">
+          <i class="bi bi-graph-up-arrow"></i> Analytics
+        </a>
+      </nav>
+      <div style="padding: 1.5rem; margin-top: auto;">
+        <a href="#" class="nav-item" style="padding-left: 0;">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="col-md-9 col-xl-10 main-content h-100 py-3 overflow-auto">
+      
+      <!-- Topbar -->
+      <header class="topbar flex-wrap">
+        <div class="d-flex align-items-center gap-2 mb-2 mb-sm-0 flex-grow-1">
+          <div class="search-bar flex-grow-1" style="max-width: 300px;">
+            <i class="bi bi-search text-muted"></i>
+            <input type="text" id="searchInput" placeholder="Search products...">
+          </div>
+          <select id="categoryFilter" class="form-select bg-dark text-white border-secondary" style="width: auto; max-width: 150px;">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Computers">Computers</option>
+            <option value="House">House</option>
+            <option value="Handmade">Handmade</option>
+          </select>
+        </div>
+        <div class="user-profile ms-auto">
+          <div class="position-relative me-3" style="cursor: pointer;">
+            <i class="bi bi-cart3 fs-4 text-white"></i>
+            <span id="cartBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">0</span>
+          </div>
+          <div class="text-end d-none d-md-block">
+            <div class="fw-semibold" style="font-size: 0.9rem;">BHARAT</div>
+            <div class="text-muted" style="font-size: 0.8rem;">admin@quickcart.io</div>
+          </div>
+          <div class="user-avatar">B</div>
+        </div>
+      </header>
+
+      <!-- Dashboard Body -->
+      <div class="dashboard-container" id="section-products">
+        
+        <!-- Error Alert -->
+        <div id="errorContainer" class="alert alert-danger d-none mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2"></i>
+          <span id="errorMessage">An error occurred while fetching products.</span>
+          <button type="button" class="btn-close float-end px-2" id="dismissErrorBtn" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1 class="page-title mb-0">Products Overview</h1>
+          <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addProductModal">
+            <i class="bi bi-plus-lg"></i> Add Product
+          </button>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-header">
+                <span>Total Products</span>
+                <div class="stat-icon"><i class="bi bi-box"></i></div>
+              </div>
+              <div class="stat-value" id="totalProducts">0</div>
+            </div>
+          </div>
+          
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-header">
+                <span>Inventory Value</span>
+                <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+              </div>
+              <div class="stat-value" id="totalValue">₹0.00</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-header">
+                <span>Active Items</span>
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+              </div>
+              <div class="stat-value text-success" id="activeItems">0</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-header">
+                <span>Out of Stock</span>
+                <div class="stat-icon text-danger" style="background: rgba(239, 68, 68, 0.2);"><i class="bi bi-exclamation-triangle"></i></div>
+              </div>
+              <div class="stat-value text-danger" id="outOfStock">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="products-section">
+          <div class="section-header">
+            <h5 class="mb-0 fw-semibold">Recent Products</h5>
+            <div class="d-flex gap-2">
+              <select id="sortSelect" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: auto;">
+                <option value="none">Sort: Default</option>
+                <option value="asc">Price: Low to High</option>
+                <option value="desc">Price: High to Low</option>
+              </select>
+              <button class="btn btn-sm btn-outline-secondary d-none d-sm-inline-block"><i class="bi bi-download"></i> Export</button>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Product Details</th>
+                  <th class="d-none d-md-table-cell">ID</th>
+                  <th id="priceHeader" style="cursor: pointer; white-space: nowrap;">Price <i id="sortPriceIcon" class="bi bi-arrow-down-up text-muted ms-1" style="font-size: 0.8em;"></i></th>
+                  <th>Stock</th>
+                  <th class="d-none d-sm-table-cell">Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- Javascript will inject data directly here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div> <!-- End section-products -->
+
+      <!-- Hidden Section Placeholders -->
+      <div class="dashboard-container d-none" id="section-overview">
+        <h1 class="page-title mb-4">General Overview</h1>
+        
+        <div class="row g-4 mb-4">
+          <div class="col-md-8">
+            <div class="card bg-dark border-secondary text-white p-4 h-100">
+              <h4 class="mb-3">Welcome back, BHARAT!</h4>
+              <p class="text-white fw-light mb-4" style="opacity: 0.9;">Your QuickCart application metrics are looking great today. You have experienced a 24% boost in customer retention globally across your primary Electronic sales.</p>
+              <div class="d-flex flex-wrap gap-3 mt-auto">
+                <button class="btn btn-primary"><i class="bi bi-file-earmark-text"></i> Generate Report</button>
+                <button class="btn btn-outline-light"><i class="bi bi-envelope"></i> Inbox <span class="badge bg-danger ms-1">3</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-dark border-secondary text-white p-4 h-100">
+              <h6 class="text-white mb-3" style="opacity: 0.8;">System Health</h6>
+              <div class="d-flex align-items-center mb-4">
+                <div class="rounded-circle bg-success bg-opacity-25 text-success d-flex align-items-center justify-content-center me-3" style="width:50px; height:50px;">
+                  <i class="bi bi-hdd-network fs-3"></i>
+                </div>
+                <div>
+                  <h3 class="mb-0">99.9%</h3>
+                  <small class="text-white" style="opacity: 0.7;">Uptime</small>
+                </div>
+              </div>
+              <div class="d-flex align-items-center mt-2 border-top border-secondary pt-3">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                <small class="text-white">v2.1.0 Environment stable.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <h4 class="mb-3 mt-5 text-white">Administrative Actions</h4>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-3">
+            <div class="card bg-dark border-secondary text-center p-4 transition-hover" style="cursor: pointer;">
+              <i class="bi bi-person-plus fs-1 text-primary mb-2"></i>
+              <h6 class="m-0 text-white">Invite Staff</h6>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card bg-dark border-secondary text-center p-4 transition-hover" style="cursor: pointer;">
+              <i class="bi bi-gear fs-1 text-info mb-2"></i>
+              <h6 class="m-0 text-white">Preferences</h6>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card bg-dark border-secondary text-center p-4 transition-hover" style="cursor: pointer;">
+              <i class="bi bi-shield-lock fs-1 text-warning mb-2"></i>
+              <h6 class="m-0 text-white">Security Logs</h6>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card bg-dark border-secondary text-center p-4 transition-hover" style="cursor: pointer;">
+              <i class="bi bi-credit-card fs-1 text-success mb-2"></i>
+              <h6 class="m-0 text-white">Billing & Plans</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-container d-none" id="section-customers">
+        <h1 class="page-title mb-4">Customer Directory</h1>
+        <div class="card bg-dark border-secondary">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-dark mb-0 align-middle">
+                <thead>
+                  <tr>
+                    <th class="ps-4 py-3">Customer</th>
+                    <th>Email</th>
+                    <th>Total Orders</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ps-4 py-3">
+                      <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width:40px; height:40px;">JS</div>
+                        <div class="fw-bold">John Smith</div>
+                      </div>
+                    </td>
+                    <td class="text-muted">john.smith@example.com</td>
+                    <td>14</td>
+                    <td><span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3">Active</span></td>
+                    <td class="text-end pe-4"><button class="btn btn-sm btn-outline-light">View Profile</button></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 py-3">
+                      <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width:40px; height:40px;">AK</div>
+                        <div class="fw-bold">Aaliyah Khan</div>
+                      </div>
+                    </td>
+                    <td class="text-muted">aaliyah.k@example.com</td>
+                    <td>8</td>
+                    <td><span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3">Active</span></td>
+                    <td class="text-end pe-4"><button class="btn btn-sm btn-outline-light">View Profile</button></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 py-3">
+                      <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-3" style="width:40px; height:40px;">MJ</div>
+                        <div class="fw-bold">Marcus Johnson</div>
+                      </div>
+                    </td>
+                    <td class="text-muted">mjohnson1992@example.com</td>
+                    <td>1</td>
+                    <td><span class="badge bg-secondary bg-opacity-25 text-light rounded-pill px-3">Inactive</span></td>
+                    <td class="text-end pe-4"><button class="btn btn-sm btn-outline-light">View Profile</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-container d-none" id="section-orders">
+        <h1 class="page-title mb-4">Recent Orders</h1>
+        <div class="card bg-dark border-secondary">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-dark mb-0 align-middle">
+                <thead>
+                  <tr>
+                    <th class="ps-4 py-3">Order ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th class="text-end pe-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ps-4 py-3 fw-bold text-primary">#ORD-99321</td>
+                    <td class="text-muted">Oct 12, 2026</td>
+                    <td>John Smith</td>
+                    <td>₹18,500.00</td>
+                    <td class="text-end pe-4"><span class="badge bg-warning bg-opacity-25 text-warning rounded-pill px-3">Processing</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 py-3 fw-bold text-primary">#ORD-99320</td>
+                    <td class="text-muted">Oct 11, 2026</td>
+                    <td>Aaliyah Khan</td>
+                    <td>₹4,200.00</td>
+                    <td class="text-end pe-4"><span class="badge bg-info bg-opacity-25 text-info rounded-pill px-3">Shipped</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 py-3 fw-bold text-primary">#ORD-99319</td>
+                    <td class="text-muted">Oct 09, 2026</td>
+                    <td>Priya Patel</td>
+                    <td>₹1,150.00</td>
+                    <td class="text-end pe-4"><span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3">Delivered</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-container d-none" id="section-analytics">
+        <h1 class="page-title mb-4">Analytics Overview</h1>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card bg-dark border-secondary h-100 p-4">
+              <h5 class="fw-bold mb-4 text-white">Sales by Category</h5>
+              
+              <div class="mb-3">
+                <div class="d-flex justify-content-between text-white mb-1">
+                  <span>Electronics</span>
+                  <span class="fw-bold">45%</span>
+                </div>
+                <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.1);">
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: 45%" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <div class="d-flex justify-content-between text-white mb-1">
+                  <span>House</span>
+                  <span class="fw-bold">30%</span>
+                </div>
+                <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.1);">
+                  <div class="progress-bar bg-info" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <div class="d-flex justify-content-between text-white mb-1">
+                  <span>Accessories</span>
+                  <span class="fw-bold">15%</span>
+                </div>
+                <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.1);">
+                  <div class="progress-bar bg-warning" role="progressbar" style="width: 15%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between text-white mb-1">
+                  <span>Handmade</span>
+                  <span class="fw-bold">10%</span>
+                </div>
+                <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.1);">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="card bg-dark border-secondary h-100 p-4">
+              <h5 class="fw-bold mb-4 text-white">Weekly Traffic</h5>
+              <div class="d-flex align-items-end justify-content-between h-100 pb-3" style="min-height: 150px;">
+                <div class="bg-primary rounded-top" style="width: 12%; height: 40%;"></div>
+                <div class="bg-primary rounded-top" style="width: 12%; height: 60%;"></div>
+                <div class="bg-primary rounded-top" style="width: 12%; height: 45%;"></div>
+                <div class="bg-primary rounded-top" style="width: 12%; height: 80%;"></div>
+                <div class="bg-primary rounded-top" style="width: 12%; height: 50%;"></div>
+                <div class="bg-primary rounded-top" style="width: 12%; height: 90%;"></div>
+                <div class="bg-info rounded-top" style="width: 12%; height: 100%;"></div>
+              </div>
+              <div class="d-flex justify-content-between text-muted mt-2" style="font-size: 0.85rem;">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span class="text-white fw-bold">Sun</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    </div> <!-- End row -->
+  </div> <!-- End app-container -->
+
+  <!-- Product Details Modal -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered text-dark">
+      <div class="modal-content">
+        <div class="modal-header border-bottom-0">
+          <h5 class="modal-title fw-bold" id="productModalLabel">Product Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center" id="productModalBody">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered text-dark">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="addModalLabel">Add New Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addProductForm">
+            <div class="mb-3">
+              <label class="form-label text-muted fw-semibold">Product Name</label>
+              <input type="text" class="form-control" id="addName" placeholder="e.g. Mechanical Keyboard" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-muted fw-semibold">Category</label>
+              <select class="form-select" id="addCategory">
+                <option value="Electronics">Electronics</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Computers">Computers</option>
+                <option value="House">House</option>
+                <option value="Handmade">Handmade</option>
+              </select>
+            </div>
+            <div class="row mb-4">
+              <div class="col">
+                <label class="form-label text-muted fw-semibold">Price (₹)</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="addPrice" placeholder="0.00" required>
+              </div>
+              <div class="col">
+                <label class="form-label text-muted fw-semibold">Initial Stock</label>
+                <input type="number" min="0" class="form-control" id="addStock" placeholder="0" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100 justify-content-center">Create Product</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Application Logic -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
